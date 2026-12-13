@@ -21,6 +21,11 @@ type the command, and ignore the rest until you need it.
 | Is this buildable? What's the risk? | `/engineer` |
 | Is this worth building at all? | `/executive` |
 | How do I validate this with users? | `/user-researcher` |
+| Am I asking interview questions that get honest answers? | `/mom-test` |
+| What do people really need this to do for them? | `/jobs-to-be-done` |
+| How do I keep talking to users every week? | `/continuous-discovery` |
+| What is the smallest test of this idea? | `/lean-ux` |
+| How do I keep the scope small and opinionated? | `/37signals-way` |
 | Turn my rough idea into a PRD | `/pm-generate-prd` |
 | My PRD is vague — interrogate it | `/pm-clarify-prd` |
 | What do all the roles think of this PRD? | `/prd-review` |
@@ -33,6 +38,7 @@ type the command, and ignore the rest until you need it.
 | What should this button, error or empty state say? | `/ux-copywriter` |
 | Turn my PRD into a UX spec | `/designer-prd-to-ux` |
 | Turn that spec into a build plan | `/ux-to-implementation-plan` |
+| What small details make this feel good to use? | `/microinteractions` |
 
 **"It exists. Why does it look wrong?"**
 
@@ -49,8 +55,19 @@ type the command, and ignore the rest until you need it.
 |---|---|
 | Check my branch before I raise a PR | `/preflight` |
 | Can people with disabilities use this? | `/a11y-audit` |
+| Where will a first-time user get stuck? | `/ux-walkthrough` |
+| Give me a harsh, cut-everything review | `/steve-jobs-design-review` |
 | Review this from a designer's eye | `/designer-review` |
 | Review this from an engineer's eye | `/engineer-review` |
+
+**"It works. How do I get people to use it?"**
+
+| Question | Command |
+|---|---|
+| How do I explain what this is and who it is for? | `/obviously-awesome` |
+| How do I get people to tell their friends? | `/contagious` |
+| It is only useful when other people are on it. Where do I start? | `/cold-start-problem` |
+| Early fans love it, but most people do not get it | `/crossing-the-chasm` |
 
 **"Something needs doing to the setup itself."**
 
@@ -73,7 +90,7 @@ when you are starting something by hand.
 | `tasks/lessons.md` | What went wrong and the rule that prevents it | — |
 | `CURRENT-WORK.md` | What you are building now, and why | — |
 
-**The usual path:** talk to people → `docs/research/` → `/pm-generate-prd` →
+**The usual path:** talk to people (`/mom-test`) → `docs/research/` → `/pm-generate-prd` →
 `/prd-review` → `/designer-prd-to-ux` → `/ux-to-implementation-plan` → the executor
 agent builds it → fill in a brief in `docs/prototypes/` → `/preflight` before the
 pull request.
