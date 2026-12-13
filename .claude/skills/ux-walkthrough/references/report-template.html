@@ -1,0 +1,552 @@
+<!--
+  UX Walkthrough — self-contained, responsive, accessible HTML report template.
+  Read SKILL.md step 10b first. Copy this file verbatim to
+  docs/UX-WALKTHROUGH-<NAME>-<MMM-YYYY>.html and fill every {placeholder}.
+
+  ── HOUSE STYLE (apply throughout) ───────────────────────────────────────────
+  VOICE — hard caveman. Short declarative fragments. Present tense. Cut filler
+    ("the", "that", "in order to"). High signal. Example finding title:
+    "Fee hidden on the alert." not "The fee is not surfaced on the alert row."
+    Keep file:line citations exact — caveman trims prose, never evidence.
+
+  THREE-SPEED READING (PM / eng lead / designer) — built into each finding:
+    1. PM    → the finding TITLE (one-line verdict) + the badge. Skim only this.
+    2. ENG   → the Where + Intent lines. Files, lines, the change.
+    3. DSGN  → the <details class="why"> block. Principle + rationale. Optional.
+    Don't move evidence between speeds — title verdict, body specifics, why = rationale.
+
+  SUGGESTIONS = DESIGN INTENT, not orders. Use an "Intent" line, not "Fix".
+    State the end-state the design should reach, caveman:
+    "Intent: fee + date on the row. Call happens in one glance."
+
+  ── ANNOTATED SCREENSHOTS (search "SHOT BLOCK") ──────────────────────────────
+  Pins are CSS overlays positioned over the live <img> by percentage. The agent
+  that took the screenshot estimates left%/top% per pin. Each pin is numbered and
+  coloured by SEVERITY (the marker colour convention):
+      Critical = .pin-crit (red)   Important = .pin-imp (amber)   Polish = .pin-polish (blue)
+  A <ol class="legend"> lists each pin and LINKS to its finding (href="#c1").
+  Pins are aria-hidden (decorative); the legend list is the accessible version.
+  Omit the whole SHOT BLOCK if no real screenshot exists — never fake one.
+
+  ── ACCESSIBILITY (must pass a11y-audit, WCAG 2.2 AA) ────────────────────────
+  Skip link, one <h1>, logical headings (h2 section / h3 group / h4 finding),
+  real <button>s with aria-expanded on the nav toggle, focus-visible rings,
+  reduced-motion handling, 24px+ targets. Don't remove these when editing.
+
+  ── RESPONSIVE ───────────────────────────────────────────────────────────────
+  Desktop ≥900px: sticky sidebar nav. Below: sticky top bar + hamburger drawer.
+  Keep sidebar <a> hrefs in sync with <section id> — one per persona + fixed.
+-->
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>UX Walkthrough — {Surface or product name} ({Month YYYY})</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Space+Grotesk:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --background: 0 0% 98%;
+    --foreground: 240 14.3% 2.7%;
+    --card: 0 0% 100%;
+    --primary: 227 77.2% 50.2%;
+    --muted: 0 0% 96%;
+    --muted-foreground: 240 8% 32%;          /* darkened for AA contrast on --background */
+    --border: 0 0% 88%;
+    --crit: 0 70% 42%;
+    --imp: 32 94% 28%;
+    --polish: 227 77% 47%;
+    --ok: 142 64% 30%;
+    --font-display: "Inter Tight", system-ui, sans-serif;
+    --font-body: "Space Grotesk", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, monospace;
+    --radius: 0.75rem;
+    --topbar-h: 3.5rem;
+  }
+  [data-theme="dark"] {
+    --background: 240 10% 4%;
+    --foreground: 0 0% 95%;
+    --card: 240 10% 7%;
+    --primary: 227 77.2% 66%;
+    --muted: 240 6% 14%;
+    --muted-foreground: 240 8% 68%;           /* lightened for AA contrast on dark */
+    --border: 240 6% 20%;
+    --crit: 0 80% 70%;
+    --imp: 38 92% 62%;
+    --polish: 227 80% 72%;
+    --ok: 142 58% 58%;
+  }
+  * { box-sizing: border-box; border-color: hsl(var(--border)); }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: hsl(var(--background)); color: hsl(var(--foreground)); font-family: var(--font-body); font-weight: 300; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-wrap: break-word; }
+  .wrap { max-width: 64rem; margin: 0 auto; padding: 2rem 1.25rem 5rem; }
+  @media (min-width: 768px) { .wrap { padding: 3rem 1.5rem 6rem; } }
+  h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; }
+  a { color: hsl(var(--primary)); text-decoration: none; }
+  a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  code, .mono { font-family: var(--font-mono); font-size: 0.85em; word-break: break-word; }
+  strong { font-weight: 600; color: hsl(var(--foreground)); }
+  hr { border: none; border-top: 1px solid hsl(var(--border) / 0.6); margin: 0; }
+
+  /* Focus visibility — never remove */
+  :focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 2px; border-radius: 4px; }
+
+  /* Skip link */
+  .skip-link { position: absolute; left: 0.5rem; top: -3rem; z-index: 100; background: hsl(var(--card)); color: hsl(var(--foreground)); border: 1px solid hsl(var(--border)); padding: 0.5rem 0.9rem; border-radius: 8px; transition: top .15s; }
+  .skip-link:focus { top: 0.5rem; text-decoration: none; }
+
+  /* Theme toggle (single, fixed top-right; sits within the top bar on mobile) */
+  .theme-toggle { position: fixed; top: 0.6rem; right: 0.75rem; z-index: 60; width: 2.75rem; height: 2.75rem; border-radius: 999px; border: 1px solid hsl(var(--border)); background: hsl(var(--card)); color: hsl(var(--foreground)); cursor: pointer; font-size: 1.05rem; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px hsl(0 0% 0% / 0.08); }
+
+  /* Top bar + hamburger (mobile only) */
+  .topbar { display: flex; align-items: center; gap: 0.75rem; position: sticky; top: 0; z-index: 55; height: var(--topbar-h); padding: 0 4rem 0 0.75rem; background: hsl(var(--background) / 0.92); backdrop-filter: blur(8px); border-bottom: 1px solid hsl(var(--border)); }
+  .topbar-title { font-family: var(--font-display); font-weight: 600; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nav-toggle { flex: none; width: 2.75rem; height: 2.75rem; display: flex; align-items: center; justify-content: center; border: 1px solid hsl(var(--border)); border-radius: 10px; background: hsl(var(--card)); color: hsl(var(--foreground)); cursor: pointer; }
+  .nav-toggle svg { width: 1.25rem; height: 1.25rem; }
+  @media (min-width: 900px) { .topbar { display: none; } }
+
+  /* Mobile nav drawer */
+  .drawer-backdrop { position: fixed; inset: 0; z-index: 70; background: hsl(0 0% 0% / 0.45); opacity: 0; visibility: hidden; transition: opacity .2s, visibility .2s; }
+  .drawer { position: fixed; top: 0; left: 0; z-index: 71; height: 100%; width: min(80vw, 18rem); background: hsl(var(--card)); border-right: 1px solid hsl(var(--border)); transform: translateX(-100%); transition: transform .25s ease; padding: 1.25rem 1rem; overflow-y: auto; }
+  [data-nav-open] .drawer-backdrop { opacity: 1; visibility: visible; }
+  [data-nav-open] .drawer { transform: translateX(0); }
+  .drawer-label { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: hsl(var(--muted-foreground)); margin: 0.25rem 0 0.75rem; }
+  .drawer nav { display: flex; flex-direction: column; }
+  .drawer nav a { color: hsl(var(--foreground)); font-size: 0.95rem; padding: 0.65rem 0.5rem; border-radius: 8px; }
+  .drawer nav a:hover { background: hsl(var(--muted)); text-decoration: none; }
+
+  /* Hero */
+  .eyebrow { font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: hsl(var(--muted-foreground)); }
+  .title { font-size: clamp(2rem, 5vw, 3.5rem); margin: 0.75rem 0 0; }
+  .lede { font-size: clamp(1.05rem, 2.2vw, 1.3rem); font-weight: 300; color: hsl(var(--foreground) / 0.92); max-width: 48rem; margin: 1.25rem 0 0; }
+
+  /* Meta row */
+  .meta { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; border-top: 1px solid hsl(var(--border)); border-bottom: 1px solid hsl(var(--border)); padding: 1.75rem 0; margin: 2.5rem 0; }
+  @media (min-width: 640px) { .meta { grid-template-columns: repeat(4, 1fr); } }
+  .meta dt { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: hsl(var(--muted-foreground)); margin: 0; }
+  .meta dd { font-size: 0.9rem; font-weight: 400; margin: 0.35rem 0 0; }
+
+  /* At a glance */
+  .glance { border: 1px solid hsl(var(--border)); border-radius: var(--radius); background: hsl(var(--card)); padding: 1.5rem; margin: 0 0 3rem; box-shadow: 0 1px 3px hsl(0 0% 0% / 0.04); }
+  .glance-grid { display: grid; gap: 1.25rem 1.5rem; grid-template-columns: 1fr; }
+  @media (min-width: 640px) { .glance-grid { grid-template-columns: repeat(2, 1fr); } }
+  .glance-label { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: hsl(var(--muted-foreground)); }
+  .glance-value { font-family: var(--font-display); font-size: 1.1rem; font-weight: 600; margin-top: 0.2rem; }
+  .glance-value .score { font-size: 1.6rem; }
+  .glance ol { margin: 1.25rem 0 0; padding-left: 1.1rem; }
+  .glance ol li { margin: 0.35rem 0; }
+
+  /* Layout */
+  .layout { display: grid; grid-template-columns: 1fr; gap: 2rem; align-items: start; }
+  @media (min-width: 900px) { .layout { grid-template-columns: 210px 1fr; gap: 3.5rem; } }
+  .sidebar { display: none; }
+  @media (min-width: 900px) { .sidebar { display: block; position: sticky; top: 1.5rem; align-self: start; } }
+  .sidebar nav { display: flex; flex-direction: column; border-right: 1px solid hsl(var(--border) / 0.6); }
+  .sidebar a { color: hsl(var(--muted-foreground)); font-size: 0.85rem; padding: 0.4rem 1.25rem 0.4rem 0; margin-right: -1px; border-right: 2px solid transparent; transition: color .2s, border-color .2s; }
+  .sidebar a:hover { color: hsl(var(--foreground)); text-decoration: none; }
+  .sidebar a[aria-current="true"] { color: hsl(var(--foreground)); font-weight: 600; border-right-color: hsl(var(--foreground)); }
+
+  .content { display: flex; flex-direction: column; gap: 3.5rem; min-width: 0; }
+  section { scroll-margin-top: calc(var(--topbar-h) + 1rem); }
+  @media (min-width: 900px) { section { scroll-margin-top: 1.5rem; } }
+  .section-label { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.6rem; font-size: clamp(1.4rem, 3vw, 1.8rem); margin: 0 0 1.25rem; }
+  .section-label .num { font-family: var(--font-display); font-weight: 400; color: hsl(var(--muted-foreground)); }
+  .section-label > span:last-child { min-width: 0; overflow-wrap: break-word; }
+  section p { margin: 0 0 1rem; color: hsl(var(--foreground) / 0.92); }
+  section ul { padding-left: 1.2rem; }
+  section ul li { margin: 0.4rem 0; }
+  .sub { font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; margin: 1.75rem 0 0.75rem; }
+
+  /* Persona mission */
+  .mission { border-left: 3px solid hsl(var(--primary)); padding: 0.25rem 0 0.25rem 1.1rem; margin: 0 0 1.5rem; font-style: italic; color: hsl(var(--foreground) / 0.88); font-size: 1.05rem; }
+
+  /* Findings — three-speed */
+  .finding { border: 1px solid hsl(var(--border)); border-radius: var(--radius); background: hsl(var(--card)); padding: 1.1rem 1.25rem; margin: 0 0 1rem; }
+  .finding-head { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.6rem; }
+  .finding-id { font-family: var(--font-mono); font-size: 0.8rem; font-weight: 500; color: hsl(var(--muted-foreground)); }
+  .finding-title { font-family: var(--font-display); font-weight: 600; font-size: 1.02rem; margin: 0; }     /* PM speed: the verdict */
+  .finding dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 0.3rem 0.75rem; }      /* ENG speed: specifics */
+  .finding dt { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: hsl(var(--muted-foreground)); padding-top: 0.15rem; }
+  .finding dd { margin: 0; font-size: 0.92rem; }
+  details.why { margin-top: 0.75rem; border-top: 1px dashed hsl(var(--border)); padding-top: 0.6rem; }        /* DSGN speed: rationale */
+  details.why > summary { cursor: pointer; list-style: none; padding: 0.25rem 0; font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: hsl(var(--muted-foreground)); display: flex; align-items: center; gap: 0.4rem; }
+  details.why > summary::-webkit-details-marker { display: none; }
+  details.why > summary::before { content: "▸"; transition: transform .2s; display: inline-block; }
+  details.why[open] > summary::before { transform: rotate(90deg); }
+  details.why .why-body { margin-top: 0.5rem; font-size: 0.9rem; color: hsl(var(--foreground) / 0.9); }
+  .principle { font-style: italic; color: hsl(var(--muted-foreground)); }
+  .principle a { color: inherit; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 0.15em; }
+  .principle a:hover { color: hsl(var(--primary)); text-decoration-style: solid; }
+  /* focus ring inherited from the global :focus-visible rule above */
+
+  /* Badges / pills */
+  .badge { display: inline-flex; align-items: center; font-family: var(--font-display); font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; padding: 0.18rem 0.55rem; border-radius: 999px; }
+  .badge.crit { background: hsl(var(--crit) / 0.14); color: hsl(var(--crit)); }
+  .badge.imp { background: hsl(var(--imp) / 0.16); color: hsl(var(--imp)); }
+  .badge.polish { background: hsl(var(--polish) / 0.14); color: hsl(var(--polish)); }
+  .effort { font-family: var(--font-mono); font-size: 0.75rem; font-weight: 500; padding: 0.05rem 0.4rem; border: 1px solid hsl(var(--border)); border-radius: 0.35rem; }
+
+  /* What's-working list */
+  .working { list-style: none; padding: 0; margin: 0 0 1.5rem; }
+  .working li { position: relative; padding-left: 1.4rem; margin: 0.4rem 0; }
+  .working li::before { content: "✓"; position: absolute; left: 0; color: hsl(var(--ok)); font-weight: 700; }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; margin: 1rem 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  th, td { text-align: left; padding: 0.6rem 0.75rem; border-bottom: 1px solid hsl(var(--border)); vertical-align: top; }
+  th { font-family: var(--font-display); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: hsl(var(--muted-foreground)); }
+  .status-ok { color: hsl(var(--ok)); font-weight: 600; }
+  .status-partial { color: hsl(var(--imp)); font-weight: 600; }
+  .status-missing { color: hsl(var(--crit)); font-weight: 600; }
+
+  /* ── SHOT BLOCK: annotated screenshot ── */
+  figure { margin: 1.75rem 0; }
+  .shot { position: relative; display: block; border-radius: var(--radius); overflow: hidden; border: 1px solid hsl(var(--border)); background: hsl(var(--muted)); }
+  .shot img { width: 100%; height: auto; display: block; }
+  .pin { position: absolute; transform: translate(-50%, -50%); width: 1.6rem; height: 1.6rem; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 0.8rem; font-weight: 700; color: #fff; border: 2px solid #fff; box-shadow: 0 1px 4px hsl(0 0% 0% / 0.4); }
+  .pin-crit { background: hsl(var(--crit)); }
+  .pin-imp { background: hsl(var(--imp)); }
+  .pin-polish { background: hsl(var(--polish)); }
+  .marker-key { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; font-size: 0.75rem; color: hsl(var(--muted-foreground)); margin: 0.75rem 0 0.5rem; }
+  .marker-key span { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .marker-key b { width: 0.7rem; height: 0.7rem; border-radius: 999px; display: inline-block; }
+  ol.legend { list-style: none; counter-reset: none; padding: 0; margin: 0.5rem 0 0; }
+  ol.legend li { display: flex; align-items: baseline; gap: 0.6rem; margin: 0.35rem 0; font-size: 0.88rem; }
+  ol.legend .swatch { flex: none; width: 1.4rem; height: 1.4rem; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; color: #fff; }
+  figcaption { font-size: 0.8rem; color: hsl(var(--muted-foreground)); margin-top: 0.75rem; }
+
+  footer.report-foot { margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid hsl(var(--border)); font-size: 0.82rem; color: hsl(var(--muted-foreground)); font-style: italic; }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  }
+  /* Print */
+  @media print {
+    .theme-toggle, .topbar, .sidebar, .drawer, .drawer-backdrop { display: none !important; }
+    .layout { grid-template-columns: 1fr; }
+    details.why { open: true; }
+    .finding, .glance { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to report</a>
+<button class="theme-toggle" type="button" aria-label="Toggle light or dark theme" aria-pressed="false" onclick="toggleTheme(this)">◐</button>
+
+<!-- Mobile top bar (hidden ≥900px) -->
+<div class="topbar">
+  <button class="nav-toggle" type="button" aria-label="Open sections menu" aria-expanded="false" aria-controls="drawer" onclick="openNav()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+  </button>
+  <span class="topbar-title">{Surface name} — UX Walkthrough</span>
+</div>
+
+<!-- Mobile nav drawer -->
+<div class="drawer-backdrop" onclick="closeNav()"></div>
+<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Sections" hidden>
+  <p class="drawer-label">Sections</p>
+  <nav id="toc-mobile" aria-label="Report sections (mobile)">
+    <!-- Mirror the desktop sidebar links exactly -->
+    <a href="#summary">Summary</a>
+    <a href="#persona-1">{Persona 1}</a>
+    <a href="#persona-2">{Persona 2}</a>
+    <a href="#visual">Visual &amp; System</a>
+    <a href="#dimensions">Dimension Audit</a>
+    <a href="#matrix">Status Matrix</a>
+    <a href="#scorecards">Scorecards</a>
+    <a href="#fixes">Fix List</a>
+  </nav>
+</div>
+
+<div class="wrap">
+
+  <!-- HERO -->
+  <header>
+    <p class="eyebrow">UX Walkthrough</p>
+    <h1 class="title">{Surface name or product name}</h1>
+    <p class="lede">{One-line framing. Caveman. What was reviewed + headline call.}</p>
+  </header>
+
+  <!-- META -->
+  <dl class="meta">
+    <div><dt>Date</dt><dd>{DD Month YYYY}</dd></div>
+    <div><dt>Method</dt><dd>Codebase walkthrough</dd></div>
+    <div><dt>Personas</dt><dd>{Name, Name}</dd></div>
+    <div><dt>Previous</dt><dd>{Month YYYY — N/10, or "First run"}</dd></div>
+  </dl>
+
+  <!-- AT A GLANCE (PM speed for the whole doc) -->
+  <div class="glance">
+    <div class="glance-grid">
+      <div><div class="glance-label">Overall score</div><div class="glance-value"><span class="score">{N}/10</span> ({↑/↓/→} from {prev})</div></div>
+      <div><div class="glance-label">Findings</div><div class="glance-value">{n} Critical · {n} Important · {n} Polish</div></div>
+      <div><div class="glance-label">Fix list</div><div class="glance-value">{n} P0 · {n} P1 · {n} P2</div></div>
+      <div><div class="glance-label">Biggest win</div><div class="glance-value" style="font-size:0.95rem;font-weight:400;">{One line. Best impact-to-effort.}</div></div>
+    </div>
+    <div style="margin-top:1.25rem;">
+      <div class="glance-label">Fix three things</div>
+      <ol>
+        <li>{one-line intent} — {persona}</li>
+        <li>{…}</li>
+        <li>{…}</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- LAYOUT -->
+  <div class="layout">
+    <aside class="sidebar">
+      <nav id="toc" aria-label="Report sections">
+        <a href="#summary">Summary</a>
+        <a href="#persona-1">{Persona 1}</a>
+        <a href="#persona-2">{Persona 2}</a>
+        <a href="#visual">Visual &amp; System</a>
+        <a href="#dimensions">Dimension Audit</a>
+        <a href="#matrix">Status Matrix</a>
+        <a href="#scorecards">Scorecards</a>
+        <a href="#fixes">Fix List</a>
+      </nav>
+    </aside>
+
+    <main class="content" id="main" tabindex="-1">
+
+      <section id="summary">
+        <h2 class="section-label"><span class="num">00</span><span>Summary</span></h2>
+        <p>{2–4 caveman sentences. What's strong. The 2–3 biggest gaps, each tied to a persona.}</p>
+      </section>
+
+      <hr>
+
+      <!-- PERSONA (repeat per persona). id = persona-1, persona-2, … -->
+      <section id="persona-1">
+        <h2 class="section-label"><span class="num">01</span><span>{Name} ({Role})</span></h2>
+        <p class="mission">"{Mission statement — verbatim}"</p>
+
+        <h3 class="sub">Working</h3>
+        <ul class="working">
+          <li>{Concrete bullet. Names a component.}</li>
+          <li>{…}</li>
+        </ul>
+
+        <!-- ── SHOT BLOCK (omit entirely if no real screenshot) ── -->
+        <figure>
+          <div class="shot">
+            <img src="{path-or-data-uri}" alt="{What the screen shows, and where the marked issues sit}">
+            <!-- One .pin per marked finding. left/top = % estimated by the agent. Colour = severity. -->
+            <span class="pin pin-crit" style="left:18%;top:22%;" aria-hidden="true">1</span>
+            <span class="pin pin-imp" style="left:80%;top:46%;" aria-hidden="true">2</span>
+          </div>
+          <div class="marker-key" aria-hidden="true">
+            <span><b style="background:hsl(var(--crit));"></b> Critical</span>
+            <span><b style="background:hsl(var(--imp));"></b> Important</span>
+            <span><b style="background:hsl(var(--polish));"></b> Polish</span>
+          </div>
+          <ol class="legend">
+            <li><span class="swatch pin-crit">1</span> <a href="#c1">{terse title}</a></li>
+            <li><span class="swatch pin-imp">2</span> <a href="#i1">{terse title}</a></li>
+          </ol>
+          <figcaption>{Caption ties the shot to the findings. Caveman.}</figcaption>
+        </figure>
+
+        <h3 class="sub">Critical</h3>
+        <!-- repeat .finding per issue. id = c1, c2, i1 … (lowercase, matches legend hrefs) -->
+        <article class="finding" id="c1">
+          <div class="finding-head">
+            <span class="badge crit">Critical</span>
+            <span class="finding-id">C1</span>
+            <h4 class="finding-title">{Verdict. Caveman. e.g. "Fee hidden on the alert."}</h4>
+          </div>
+          <dl>
+            <dt>Where</dt><dd><code>{FileName.tsx}</code> ~{N}</dd>
+            <dt>Intent</dt><dd>{End-state, caveman. e.g. "Fee + date on the row. One glance."}</dd>
+          </dl>
+          <details class="why">
+            <summary>Why it matters</summary>
+            <!-- Link the principle NAME to its canonical page (URLs: references/ux-principle.md → "Citation links").
+                 Link the name only — never the title, the file:line, or an FTU/COG/TRUST code. -->
+            <div class="why-body">{Rationale + principle. e.g. User reads alert mid-task. Second tap = drop-off. <span class="principle">(<a href="https://www.nngroup.com/articles/ten-usability-heuristics/#6" target="_blank" rel="noopener">Recognition rather than recall</a> — Heuristic 6)</span>}</div>
+          </details>
+        </article>
+
+        <h3 class="sub">Important</h3>
+        <article class="finding" id="i1">
+          <div class="finding-head">
+            <span class="badge imp">Important</span>
+            <span class="finding-id">I1</span>
+            <h4 class="finding-title">{Verdict}</h4>
+          </div>
+          <dl>
+            <dt>Where</dt><dd><code>{FileName.tsx}</code> ~{N}</dd>
+            <dt>Intent</dt><dd>{End-state}</dd>
+          </dl>
+          <details class="why"><summary>Why it matters</summary><div class="why-body">{…}</div></details>
+        </article>
+      </section>
+
+      <hr>
+
+      <section id="persona-2">
+        <h2 class="section-label"><span class="num">02</span><span>{Name} ({Role})</span></h2>
+        <p class="mission">"{Mission statement}"</p>
+        <!-- same structure as persona-1 -->
+      </section>
+
+      <hr>
+
+      <section id="visual">
+        <h2 class="section-label"><span class="num">{nn}</span><span>Visual &amp; System Design</span></h2>
+        <h3 class="sub">Excellent</h3>
+        <ul class="working"><li>{Pattern to propagate. Names a component.}</li></ul>
+        <h3 class="sub">Polish</h3>
+        <article class="finding" id="p1">
+          <div class="finding-head"><span class="badge polish">Polish</span><span class="finding-id">P1</span><h4 class="finding-title">{Verdict}</h4></div>
+          <dl><dt>Where</dt><dd><code>{File.tsx}</code> ~{N}</dd><dt>Intent</dt><dd>{End-state}</dd></dl>
+          <details class="why"><summary>Why it matters</summary><div class="why-body">{…}</div></details>
+        </article>
+      </section>
+
+      <hr>
+
+      <section id="dimensions">
+        <h2 class="section-label"><span class="num">{nn}</span><span>Dimension Audit</span></h2>
+        <h3 class="sub">COG — cognitive load</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Screen</th><th scope="col">Decisions</th><th scope="col">Paths</th><th scope="col">Concepts</th><th scope="col">Body words</th><th scope="col">Flag</th></tr></thead>
+            <tbody><tr><td>{Screen}</td><td>{n}</td><td>{n}</td><td>{n}</td><td>{n}</td><td>{🚩 COG.x / —}</td></tr></tbody>
+          </table>
+        </div>
+        <p style="font-size:0.9rem;"><strong>[COG.x] {Screen}</strong> — <code>{File.tsx}</code> ~{N}: {what count means}. Intent: {end-state}.</p>
+        <h3 class="sub">FTU — first-time user</h3>
+        <p style="font-size:0.9rem;"><strong>[FTU.x] {Title}</strong> — <code>{File.tsx}</code> ~{N}: {impact}. Intent: {end-state}.</p>
+        <h3 class="sub">TRUST — high-stakes safety</h3>
+        <p style="font-size:0.9rem;">{Findings, or "No high-stakes actions in scope."}</p>
+      </section>
+
+      <hr>
+
+      <section id="matrix">
+        <h2 class="section-label"><span class="num">{nn}</span><span>Status Matrix</span></h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Scenario</th><th scope="col">Status</th><th scope="col">Notes</th></tr></thead>
+            <tbody>
+              <tr><td>{Scenario}</td><td class="status-ok">✅ Fixed</td><td>{Citation}</td></tr>
+              <tr><td>{Scenario}</td><td class="status-partial">⚠️ Partial</td><td>{Gap}</td></tr>
+              <tr><td>{Scenario}</td><td class="status-missing">❌ Missing</td><td>{Need}</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <hr>
+
+      <section id="scorecards">
+        <h2 class="section-label"><span class="num">{nn}</span><span>Scorecards</span></h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Persona</th><th scope="col">Score</th><th scope="col">Driver</th></tr></thead>
+            <tbody>
+              <tr><td><strong>{Name} ({Role})</strong></td><td>{N}/10</td><td>{One-line driver}</td></tr>
+              <tr><td><strong>Overall</strong></td><td><strong>{N}/10</strong></td><td>{Trend}</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <hr>
+
+      <section id="fixes">
+        <h2 class="section-label"><span class="num">{nn}</span><span>Fix List</span></h2>
+        <h3 class="sub">P0 — this week</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th scope="col">#</th><th scope="col">Issue</th><th scope="col">File</th><th scope="col">Effort</th></tr></thead>
+          <tbody><tr><td>1</td><td>C{n}: {title}</td><td><code>{File.tsx}</code></td><td><span class="effort">{XS|S|M|L}</span></td></tr></tbody>
+        </table></div>
+        <h3 class="sub">P1 — next sprint</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th scope="col">#</th><th scope="col">Issue</th><th scope="col">File</th><th scope="col">Effort</th></tr></thead>
+          <tbody><tr><td>{n}</td><td>{…}</td><td><code>{…}</code></td><td><span class="effort">{…}</span></td></tr></tbody>
+        </table></div>
+        <h3 class="sub">P2 — polish</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th scope="col">#</th><th scope="col">Issue</th><th scope="col">File</th><th scope="col">Effort</th></tr></thead>
+          <tbody><tr><td>{n}</td><td>{…}</td><td><code>{…}</code></td><td><span class="effort">{…}</span></td></tr></tbody>
+        </table></div>
+      </section>
+
+    </main>
+  </div>
+
+  <footer class="report-foot">
+    Codebase review only. Validate P0 / Critical fixes with task-based runs at mobile width (375px).
+  </footer>
+</div>
+
+<script>
+  // Theme toggle
+  function toggleTheme(btn) {
+    var root = document.documentElement;
+    var dark = root.dataset.theme === 'dark';
+    root.dataset.theme = dark ? 'light' : 'dark';
+    btn.setAttribute('aria-pressed', String(!dark));
+  }
+
+  // Mobile nav drawer — open/close with focus management + focus trap + Esc.
+  var lastFocus = null;
+  function openNav() {
+    var drawer = document.getElementById('drawer');
+    drawer.hidden = false;
+    document.body.setAttribute('data-nav-open', '');
+    document.querySelector('.nav-toggle').setAttribute('aria-expanded', 'true');
+    lastFocus = document.activeElement;
+    var first = drawer.querySelector('a');
+    if (first) first.focus();
+    document.addEventListener('keydown', onNavKey);
+  }
+  function closeNav() {
+    var drawer = document.getElementById('drawer');
+    document.body.removeAttribute('data-nav-open');
+    document.querySelector('.nav-toggle').setAttribute('aria-expanded', 'false');
+    document.removeEventListener('keydown', onNavKey);
+    // wait for the slide-out before hiding from the a11y tree
+    setTimeout(function () { drawer.hidden = true; }, 250);
+    if (lastFocus) lastFocus.focus();
+  }
+  function onNavKey(e) {
+    if (e.key === 'Escape') { closeNav(); return; }
+    if (e.key !== 'Tab') return;
+    var links = Array.prototype.slice.call(document.querySelectorAll('#drawer a'));
+    if (!links.length) return;
+    var first = links[0], last = links[links.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
+  // Close the drawer after picking a section
+  document.querySelectorAll('#drawer a').forEach(function (a) { a.addEventListener('click', closeNav); });
+
+  // Active-section highlighting (desktop sidebar)
+  (function () {
+    var links = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+    if (!('IntersectionObserver' in window) || !links.length) return;
+    var byId = {};
+    links.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          links.forEach(function (l) { l.removeAttribute('aria-current'); });
+          if (byId[e.target.id]) byId[e.target.id].setAttribute('aria-current', 'true');
+        }
+      });
+    }, { rootMargin: '-20% 0px -60% 0px' });
+    document.querySelectorAll('section[id]').forEach(function (s) { obs.observe(s); });
+  })();
+</script>
+</body>
+</html>
